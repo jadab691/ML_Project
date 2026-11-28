@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>AI Use Reflection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background:
+          radial-gradient(ellipse at 12% 0%, rgba(196, 221, 255, .48), transparent 34rem),
+          #f5f7fb;
+      }
+      select, input {
+        color-scheme: light;
+      }
+      .field-control {
+        min-height: 3rem;
+        width: 100%;
+        border: 1px solid #dce2ec;
+        border-radius: .75rem;
+        background: #fff;
+        padding: .7rem .85rem;
+        color: #172033;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+      }
+      .field-control:focus {
+        border-color: #5278e8;
+        box-shadow: 0 0 0 3px rgba(82, 120, 232, .14);
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-slate-800 antialiased">
+    <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <header class="mb-8">
+        <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3 py-1.5 text-xs font-semibold tracking-wide text-blue-700 shadow-sm">
+          <span class="h-2 w-2 rounded-full bg-blue-500"></span>
+          STUDENT AI USE REFLECTION
+        </div>
+        <h1 class="max-w-3xl text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          Understand your relationship with AI
+        </h1>
+        <p class="mt-3 max-w-2xl leading-7 text-slate-600">
+          Answer a few questions about how you use AI. This demonstration uses a
+          machine-learning model to estimate an AI-dependency category.
+        </p>
+      </header>
+
+      <form id="prediction-form" class="space-y-6">
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6 flex items-start gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-blue-700">01</span>
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">About you</h2>
+              <p class="mt-1 text-sm text-slate-500">A little academic context.</p>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block text-sm font-medium text-slate-700">
+              Semester
+              <select class="field-control mt-2" name="semester" required>
+                <option value="1st">1st</option>
+                <option value="2nd">2nd</option>
+                <option value="3rd">3rd</option>
+                <option value="4th">4th</option>
+                <option value="5th">5th</option>
+                <option value="6th">6th</option>
+                <option value="7th">7th</option>
+                <option value="Other (School or Collage or Higher Degree)">Other (School or college / higher degree)</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              CGPA
+              <select class="field-control mt-2" name="cgpa" required>
+                <option value="3.00 - 3.5">3.00 - 3.5</option>
+                <option value="< 3.00">&lt; 3.00</option>
+                <option value=">3.5">&gt; 3.5</option>
+                <option value="I am not an university level student . I dont have CGPA.">I don't have a university CGPA</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6 flex items-start gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-bold text-violet-700">02</span>
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Your AI habits</h2>
+              <p class="mt-1 text-sm text-slate-500">Think about your usual study routine.</p>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2">
+            <label class="block text-sm font-medium text-slate-700">
+              How often do you use AI?
+              <select class="field-control mt-2" name="ai_frequency" required>
+                <option>Multiple times a day</option><option>Daily</option><option>Sometimes</option><option>Rarely</option><option>Never</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Hours spent on AI per day
+              <select class="field-control mt-2" name="ai_hours" required>
+                <option value="<1 hour">&lt;1 hour</option><option>1-3 hours</option><option>3-5 hours</option>                <option value="&gt;5 hours">&gt;5 hours</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Primary purpose
+              <select class="field-control mt-2" name="primary_purpose" required>
+                <option>Understanding concepts</option><option>Summarizing</option><option>Other</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Use AI before trying yourself?
+              <select class="field-control mt-2" name="use_before_trying" required>
+                <option>Always</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Never</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Copy-paste AI answers without changing them
+              <select class="field-control mt-2" name="copypaste_frequency" required>
+                <option>Always</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Never</option>
+              </select>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">
+              Double-check AI answers
+              <select class="field-control mt-2" name="double_check_frequency" required>
+                <option>Always</option><option>Often</option><option>Sometimes</option><option>Rarely</option><option>Never</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
+          <div class="mb-6 flex items-start gap-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-bold text-emerald-700">03</span>
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Your confidence & scores</h2>
+              <p class="mt-1 text-sm text-slate-500">Use whole numbers for each response.</p>
+            </div>
+          </div>
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <label class="block text-sm font-medium text-slate-700">
+              Confidence solving a complex problem without AI
+              <span class="mt-1 block text-xs font-normal text-slate-500">1 = not confident, 5 = very confident</span>
+              <input class="field-control mt-2" type="number" name="confidence_without_ai" min="1" max="5" step="1" value="3" required>
+            </label>
+            <label class="block text-sm font-medium text-slate-700">AI age score <input class="field-control mt-2" type="number" name="ai_age_score" min="1" max="10" step="1" value="5" required></label>
+            <label class="block text-sm font-medium text-slate-700">AI price score <input class="field-control mt-2" type="number" name="ai_price_score" min="1" max="10" step="1" value="5" required></label>
+            <label class="block text-sm font-medium text-slate-700">No-AI price score <input class="field-control mt-2" type="number" name="noai_price_score" min="1" max="10" step="1" value="5" required></label>
+            <label class="block text-sm font-medium text-slate-700">No-AI age score <input class="field-control mt-2" type="number" name="noai_age_score" min="1" max="10" step="1" value="5" required></label>
+          </div>
+          <p class="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">
+            Model note: the supplied model includes additional answer-derived
+            features that this form does not collect. Those columns are set to
+            zero to align with the model, which may affect prediction quality.
+          </p>
+        </section>
+
+        <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <button id="submit-button" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-wait disabled:opacity-60" type="submit">
+            Get my result <span aria-hidden="true" class="ml-2">→</span>
+          </button>
+          <p class="text-xs leading-5 text-slate-500">This is an experimental model output, not a diagnosis or judgment.</p>
+        </div>
+      </form>
+
+      <section id="result" class="mt-6 hidden rounded-2xl border p-6 shadow-sm" aria-live="polite">
+        <div class="flex items-start gap-4">
+          <div id="result-icon" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl"></div>
+          <div class="min-w-0">
+            <p id="result-eyebrow" class="text-xs font-bold uppercase tracking-wider"></p>
+            <h2 id="result-title" class="mt-1 text-2xl font-bold"></h2>
+            <p id="result-description" class="mt-2 text-sm leading-6"></p>
+            <p class="mt-4 text-sm font-medium">Model confidence: <span id="result-confidence" class="font-bold"></span></p>
+          </div>
+        </div>
+      </section>
+      <p id="error-message" class="mt-5 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"></p>
+
+      <footer class="mt-10 border-t border-slate-200 pt-5 text-xs leading-5 text-slate-500">
+        Predictions can be wrong and should not be used to evaluate a student's ability or make academic decisions.
+      </footer>
+    </main>
+
+    <script>
+      const form = document.querySelector("#prediction-form");
+      const button = document.querySelector("#submit-button");
+      const result = document.querySelector("#result");
+      const errorMessage = document.querySelector("#error-message");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        result.classList.add("hidden");
+        errorMessage.classList.add("hidden");
+        button.disabled = true;
+        button.textContent = "Analyzing…";
+
+        const payload = Object.fromEntries(new FormData(form).entries());
+        for (const key of ["confidence_without_ai", "ai_age_score", "ai_price_score", "noai_price_score", "noai_age_score"]) {
+          payload[key] = Number(payload[key]);
+        }
+
+        try {
+          const response = await fetch("/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.error || "The prediction could not be completed.");
+          }
+
+          const dependent = data.prediction === 1;
+          result.className = `mt-6 rounded-2xl border p-6 shadow-sm ${dependent ? "border-amber-200 bg-amber-50" : "border-emerald-200 bg-emerald-50"}`;
+          document.querySelector("#result-icon").className = `flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl ${dependent ? "bg-amber-100" : "bg-emerald-100"}`;
+          document.querySelector("#result-icon").textContent = dependent ? "⚠️" : "✓";
+          document.querySelector("#result-eyebrow").className = `text-xs font-bold uppercase tracking-wider ${dependent ? "text-amber-800" : "text-emerald-800"}`;
+          document.querySelector("#result-eyebrow").textContent = "Prediction";
+          document.querySelector("#result-title").className = `mt-1 text-2xl font-bold ${dependent ? "text-amber-950" : "text-emerald-950"}`;
+          document.querySelector("#result-title").textContent = dependent ? "AI Dependent" : "AI Independent";
+          document.querySelector("#result-description").className = `mt-2 text-sm leading-6 ${dependent ? "text-amber-900" : "text-emerald-900"}`;
+          document.querySelector("#result-description").textContent = dependent
+            ? "The model classified these responses in the AI-dependent category."
+            : "The model classified these responses in the AI-independent category.";
+          document.querySelector("#result-confidence").textContent = `${(data.confidence * 100).toFixed(1)}%`;
+          result.classList.remove("hidden");
+          result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (error) {
+          errorMessage.textContent = error.message || "Unable to reach the prediction service.";
+          errorMessage.classList.remove("hidden");
+        } finally {
+          button.disabled = false;
+          button.innerHTML = 'Get my result <span aria-hidden="true" class="ml-2">→</span>';
+        }
+      });
+    </script>
+  </body>
+</html>
