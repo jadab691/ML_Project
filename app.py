@@ -1,23 +1,17 @@
 from pathlib import Path
 
+import math
 import joblib
 import pandas as pd
 from flask import Flask, jsonify, render_template, request
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "Random_Forest.pkl"
-
-CATEGORICAL_FIELDS = (
-    "semester",
-    "cgpa",
-    "ai_frequency",
-    "ai_hours",
-    "primary_purpose",
-    "use_before_trying",
-    "copypaste_frequency",
-    "double_check_frequency",
-)
+MODEL_REGISTRY = {
+    "random_forest": ("optimized_final_random_forest_model.pkl", "Random Forest"),
+    "gradient_boosting": ("optimized_final_gradient_boosting_model.pkl", "Gradient Boosting"),
+    "svm": ("optimized_final_svm_model.pkl", "SVM"),
+}
 
 ALLOWED_VALUES = {
     "semester": {
@@ -36,54 +30,45 @@ ALLOWED_VALUES = {
         ">3.5",
         "I am not an university level student . I dont have CGPA.",
     },
-    "ai_frequency": {
-        "Multiple times a day",
-        "Daily",
-        "Sometimes",
-        "Rarely",
-        "Never",
-    },
-    "ai_hours": {"<1 hour", "1-3 hours", "3-5 hours", ">5 hours", "5+ hours"},
     "primary_purpose": {
         "Other",
         "Summarizing",
         "Understanding concepts",
+        "Coding & Debugging",
     },
-    "use_before_trying": {"Always", "Often", "Sometimes", "Rarely", "Never"},
-    "copypaste_frequency": {"Always", "Often", "Sometimes", "Rarely", "Never"},
-    "double_check_frequency": {"Always", "Often", "Sometimes", "Rarely", "Never"},
+    "answer_verification": {"Always", "Often", "Sometimes", "Rarely", "Never"},
 }
-
 NUMERIC_RANGES = {
-    "confidence_without_ai": (1, 5),
-    "ai_age_score": (1, 10),
-    "ai_price_score": (1, 10),
-    "noai_price_score": (1, 10),
-    "noai_age_score": (1, 10),
+    "noai_performance_score": (1, 10),
 }
 
 app = Flask(__name__)
 
-if not MODEL_PATH.is_file():
-    raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
+models = {}
+for model_key, (filename, display_name) in MODEL_REGISTRY.items():
+    model_path = BASE_DIR / filename
+    if not model_path.is_file():
+        raise FileNotFoundError(f"Model file not found: {model_path}")
+    loaded_model = joblib.load(model_path)
+    if not hasattr(loaded_model, "feature_names_in_"):
+        raise RuntimeError(f"{display_name} does not expose feature_names_in_.")
+    models[model_key] = {
+        "model": loaded_model,
+        "name": display_name,
+        "columns": list(loaded_model.feature_names_in_),
+    }
 
-model = joblib.load(MODEL_PATH)
-if not hasattr(model, "feature_names_in_"):
-    raise RuntimeError(
-        "The model does not expose feature_names_in_; exact training-column "
-        "alignment is not possible."
-    )
-
-MODEL_COLUMNS = list(model.feature_names_in_)
-if len(MODEL_COLUMNS) != model.n_features_in_:
-    raise RuntimeError("The model's feature names do not match its input shape.")
+REFERENCE_COLUMNS = models["random_forest"]["columns"]
+for model_key, model_info in models.items():
+    if model_info["columns"] != REFERENCE_COLUMNS:
+        raise RuntimeError(f"{model_info['name']} was trained with different features.")
 
 
 def _validate_payload(payload):
     if not isinstance(payload, dict):
         raise ValueError("Request body must be a JSON object.")
 
-    required = set(CATEGORICAL_FIELDS) | set(NUMERIC_RANGES)
+    required = set(ALLOWED_VALUES) | set(NUMERIC_RANGES)
     missing = sorted(required - payload.keys())
     if missing:
         raise ValueError(f"Missing required fields: {', '.join(missing)}")
@@ -98,28 +83,50 @@ def _validate_payload(payload):
     for field, (minimum, maximum) in NUMERIC_RANGES.items():
         value = payload[field]
         if isinstance(value, bool):
-            raise ValueError(f"{field} must be a number from {minimum} to {maximum}.")
+            raise ValueError(f"{field} must be a whole number from {minimum} to {maximum}.")
         try:
             number = float(value)
         except (TypeError, ValueError) as exc:
             raise ValueError(
-                f"{field} must be a number from {minimum} to {maximum}."
+                f"{field} must be a whole number from {minimum} to {maximum}."
             ) from exc
         if not number.is_integer() or not minimum <= number <= maximum:
             raise ValueError(f"{field} must be a whole number from {minimum} to {maximum}.")
         validated[field] = int(number)
 
-    # The model's training data names this category "5+ hours".
-    validated["ai_hours"] = {
-        ">5 hours": "5+ hours",
-    }.get(validated["ai_hours"], validated["ai_hours"])
     return validated
 
 
 def _make_model_input(values):
-    row = pd.DataFrame([values])
-    encoded = pd.get_dummies(row, columns=list(CATEGORICAL_FIELDS), dtype=int)
-    return encoded.reindex(columns=MODEL_COLUMNS, fill_value=0)
+    semester_map = {
+        "1st": 1, "2nd": 2, "3rd": 3, "4th": 4,
+        "5th": 5, "6th": 6, "7th": 7,
+        "Other (School or Collage or Higher Degree)": 0,
+    }
+    cgpa_map = {
+        "< 3.00": 1,
+        "3.00 - 3.5": 2,
+        ">3.5": 3,
+        "I am not an university level student . I dont have CGPA.": 0,
+    }
+    verification_map = {
+        "Never": 0,
+        "Rarely": 1,
+        "Sometimes": 2,
+        "Often": 3,
+        "Always": 4,
+    }
+    row = {
+        "sem": semester_map[values["semester"]],
+        "cgpa": cgpa_map[values["cgpa"]],
+        "answer_verification": verification_map[values["answer_verification"]],
+        "noai_performance_score_imputed": values["noai_performance_score"],
+    }
+    purpose = values["primary_purpose"]
+    for column in REFERENCE_COLUMNS:
+        if column.startswith("ai_purpose_"):
+            row[column] = int(column == f"ai_purpose_{purpose}")
+    return pd.DataFrame([row]).reindex(columns=REFERENCE_COLUMNS, fill_value=0)
 
 
 @app.get("/")
@@ -136,13 +143,36 @@ def predict():
         return jsonify({"error": str(exc)}), 400
 
     features = _make_model_input(values)
-    prediction = int(model.predict(features)[0])
-    class_probabilities = model.predict_proba(features)[0]
-    classes = list(model.classes_)
-    dependent_probability = float(class_probabilities[classes.index(1)])
-    confidence = (
-        dependent_probability if prediction == 1 else 1.0 - dependent_probability
-    )
+    model_results = {}
+    dependent_probabilities = []
+
+    for model_key, model_info in models.items():
+        model = model_info["model"]
+        prediction = int(model.predict(features)[0])
+
+        if hasattr(model, "predict_proba"):
+            class_probabilities = model.predict_proba(features)[0]
+            dependent_probability = float(
+                class_probabilities[list(model.classes_).index(1)]
+            )
+        elif hasattr(model, "decision_function"):
+            score = float(model.decision_function(features)[0])
+            dependent_probability = 1.0 / (1.0 + math.exp(-score))
+        else:
+            return jsonify({
+                "error": f"{model_info['name']} cannot provide prediction confidence."
+            }), 500
+
+        dependent_probabilities.append(dependent_probability)
+        model_results[model_key] = {
+            "name": model_info["name"],
+            "prediction": prediction,
+            "probability_dependent": dependent_probability,
+        }
+
+    dependent_probability = sum(dependent_probabilities) / len(dependent_probabilities)
+    prediction = 1 if dependent_probability >= 0.5 else 0
+    confidence = dependent_probability if prediction == 1 else 1.0 - dependent_probability
 
     return jsonify(
         {
@@ -150,6 +180,7 @@ def predict():
             "label": "AI Dependent" if prediction == 1 else "AI Independent",
             "probability_dependent": dependent_probability,
             "confidence": confidence,
+            "model_results": model_results,
         }
     )
 
